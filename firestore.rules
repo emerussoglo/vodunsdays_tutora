@@ -1,0 +1,320 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'stoicisme69@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // =========================================================================
+    // Validation Blueprints (synchronized with firebase-blueprint.json)
+    // =========================================================================
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['admin', 'editor']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'title', 'excerpt', 'body', 'category', 'publishedDate',
+          'imageUrl', 'author', 'lang', 'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'excerpt', 'body', 'category', 'publishedDate',
+          'imageUrl', 'author', 'lang', 'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 400
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 6000
+        && data.category in ['annonce', 'article', 'communique']
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 40
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.author is string && data.author.size() >= 2 && data.author.size() <= 120
+        && data.lang in ['fr', 'en', 'es', 'pt']
+        && data.status in ['published', 'provisional', 'draft']
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgramItem(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'category', 'dayLabel', 'dayNumber',
+          'timeSlot', 'location', 'imageUrl', 'featured', 'provisional',
+          'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'description', 'category', 'dayLabel', 'dayNumber',
+          'timeSlot', 'location', 'imageUrl', 'featured', 'provisional',
+          'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 1500
+        && data.category in ['ceremonie', 'concert', 'danse', 'exposition', 'rencontre', 'artisanat']
+        && data.dayLabel is string && data.dayLabel.size() >= 3 && data.dayLabel.size() <= 40
+        && data.dayNumber is number && data.dayNumber >= 1 && data.dayNumber <= 10
+        && data.timeSlot is string && data.timeSlot.size() >= 3 && data.timeSlot.size() <= 40
+        && data.location is string && data.location.size() >= 3 && data.location.size() <= 160
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.featured is bool
+        && data.provisional is bool
+        && data.status in ['published', 'draft']
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll([
+          'title', 'caption', 'mediaType', 'category', 'editionYear',
+          'url', 'thumbnailUrl', 'duration', 'credit', 'provisional',
+          'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'caption', 'mediaType', 'category', 'editionYear',
+          'url', 'thumbnailUrl', 'duration', 'credit', 'provisional',
+          'status', 'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.caption is string && data.caption.size() >= 5 && data.caption.size() <= 400
+        && data.mediaType in ['photo', 'video']
+        && data.category in ['ceremonies', 'spectacles', 'ouidah', 'artisanat', 'concerts']
+        && data.editionYear is string && data.editionYear.size() >= 4 && data.editionYear.size() <= 10
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && data.thumbnailUrl is string && data.thumbnailUrl.size() <= 500
+        && data.duration is string && data.duration.size() <= 20
+        && data.credit is string && data.credit.size() >= 2 && data.credit.size() <= 120
+        && data.provisional is bool
+        && data.status in ['published', 'draft']
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPressDoc(data) {
+      return data.keys().hasAll([
+          'title', 'summary', 'docType', 'fileFormat', 'fileSize',
+          'publishedDate', 'downloadUrl', 'provisional', 'status',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'summary', 'docType', 'fileFormat', 'fileSize',
+          'publishedDate', 'downloadUrl', 'provisional', 'status',
+          'authorId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
+        && data.docType in ['communique', 'dossier', 'kit_photo', 'accreditation']
+        && data.fileFormat is string && data.fileFormat.size() >= 2 && data.fileFormat.size() <= 20
+        && data.fileSize is string && data.fileSize.size() >= 2 && data.fileSize.size() <= 20
+        && data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 40
+        && data.downloadUrl is string && data.downloadUrl.size() <= 500
+        && data.provisional is bool
+        && data.status in ['published', 'draft']
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'category', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'category', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 180
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+        && data.category in ['visiteur', 'presse', 'partenaire', 'autre']
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && data.status in ['nouveau', 'traite']
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules (Denial-of-Wallet Evaluation Order: Auth -> Static -> DB)
+    // =========================================================================
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role'])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin();
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId)
+        && (existing().status in ['published', 'provisional'] || isAdmin());
+      allow list: if existing().status in ['published', 'provisional'] || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(articleId)
+        && isValidArticle(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'excerpt', 'body', 'category', 'publishedDate',
+          'imageUrl', 'author', 'lang', 'status', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(articleId) && isAdmin();
+    }
+
+    match /programItems/{itemId} {
+      allow get: if isValidId(itemId)
+        && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidProgramItem(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(itemId)
+        && isValidProgramItem(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'category', 'dayLabel', 'dayNumber',
+          'timeSlot', 'location', 'imageUrl', 'featured', 'provisional',
+          'status', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    match /mediaItems/{mediaId} {
+      allow get: if isValidId(mediaId)
+        && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isValidMediaItem(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(mediaId)
+        && isValidMediaItem(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'caption', 'mediaType', 'category', 'editionYear',
+          'url', 'thumbnailUrl', 'duration', 'credit', 'provisional',
+          'status', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(mediaId) && isAdmin();
+    }
+
+    match /pressDocs/{docId} {
+      allow get: if isValidId(docId)
+        && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidPressDoc(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidPressDoc(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'summary', 'docType', 'fileFormat', 'fileSize',
+          'publishedDate', 'downloadUrl', 'provisional', 'status', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(docId) && isAdmin();
+    }
+
+    match /contactMessages/{messageId} {
+      allow get: if isVerifiedUser() && isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'nouveau'
+        && incoming().createdAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming().subject == existing().subject
+        && incoming().category == existing().category
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(messageId) && isAdmin();
+    }
+  }
+}

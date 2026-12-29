@@ -1,0 +1,6 @@
+{
+  "name": "Vodun Days — Ouidah, Bénin",
+  "description": "Portail culturel et institutionnel consacré aux Vodun Days à Ouidah (Bénin) : programme, culture et patrimoine Vodun, actualités, galerie multimédia, informations pratiques, archives des éditions et espace presse.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,422 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrateur habilité à gérer les contenus du portail Vodun Days.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "editor"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Actualité, annonce ou communiqué éditorial des Vodun Days.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "body": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 6000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["annonce", "article", "communique"]
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "author": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["fr", "en", "es", "pt"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "provisional", "draft"]
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "excerpt",
+        "body",
+        "category",
+        "publishedDate",
+        "imageUrl",
+        "author",
+        "lang",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProgramItem": {
+      "title": "ProgramItem",
+      "description": "Activité ou temps fort du programme des Vodun Days à Ouidah.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ceremonie", "concert", "danse", "exposition", "rencontre", "artisanat"]
+        },
+        "dayLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "dayNumber": {
+          "type": "number"
+        },
+        "timeSlot": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "location": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "dayLabel",
+        "dayNumber",
+        "timeSlot",
+        "location",
+        "imageUrl",
+        "featured",
+        "provisional",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Photographie ou ressource audiovisuelle de la galerie Vodun Days.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["photo", "video"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ceremonies", "spectacles", "ouidah", "artisanat", "concerts"]
+        },
+        "editionYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 10
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "credit": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "mediaType",
+        "category",
+        "editionYear",
+        "url",
+        "thumbnailUrl",
+        "duration",
+        "credit",
+        "provisional",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PressDocument": {
+      "title": "PressDocument",
+      "description": "Communiqué, dossier de presse ou ressource média téléchargeable.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "docType": {
+          "type": "string",
+          "enum": ["communique", "dossier", "kit_photo", "accreditation"]
+        },
+        "fileFormat": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "fileSize": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "docType",
+        "fileFormat",
+        "fileSize",
+        "publishedDate",
+        "downloadUrl",
+        "provisional",
+        "status",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Message envoyé via le formulaire de contact ou de demande presse (PII isolée).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 180,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["visiteur", "presse", "partenaire", "autre"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["nouveau", "traite"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "subject", "category", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Liste de contrôle d'accès des administrateurs habilités."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Actualités, annonces et communiqués du festival."
+    },
+    "/programItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ProgramItem" },
+      "description": "Activités et horaires du programme des Vodun Days."
+    },
+    "/mediaItems/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Photographies et vidéos de la galerie multimédia."
+    },
+    "/pressDocs/{docId}": {
+      "schema": { "$ref": "#/entities/PressDocument" },
+      "description": "Communiqués et documents professionnels de l'espace presse."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Messages et demandes envoyés par les visiteurs et journalistes (lecture réservée aux administrateurs)."
+    }
+  }
+}
